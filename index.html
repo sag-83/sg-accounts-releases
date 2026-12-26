@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SG Accounts — Download</title>
+<!-- Published as GitHub Pages on sag-83/sg-accounts-releases (scripts/publish-download-page.sh). -->
+<style>
+  :root { --ink:#16181d; --ink2:#4b5160; --line:#e3e5ea; --bg:#f6f7f9; --card:#fff; --accent:#3346a8; --soft:#eef0fb; }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink:#eceef2; --ink2:#a6acb8; --line:#2c3038; --bg:#121418; --card:#1a1d22; --accent:#8a9bff; --soft:#22263a; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width: 640px; margin: 0 auto; padding: 56px 20px 64px; }
+  h1 { font-size: 28px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .sub { color: var(--ink2); margin: 0 0 28px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px; margin-bottom: 16px; }
+  .btn { display:inline-flex; align-items:center; gap:8px; background:var(--accent); color:#fff; text-decoration:none; font-weight:600;
+         padding: 11px 18px; border-radius: 8px; font-size: 15px; }
+  @media (prefers-color-scheme: dark) { .btn { color:#0c0f1e; } }
+  .btn.ghost { background: transparent; color: var(--accent); border: 1px solid var(--line); }
+  .meta { color: var(--ink2); font-size: 13px; margin-top: 10px; }
+  h2 { font-size: 16px; margin: 0 0 10px; }
+  ol { margin: 0; padding-left: 20px; }
+  li { margin: 6px 0; }
+  code { background: var(--soft); padding: 2px 6px; border-radius: 5px; font-size: 13px; word-break: break-all; }
+  .note { background: var(--soft); border-radius: 8px; padding: 12px 14px; font-size: 14px; color: var(--ink2); margin-top: 14px; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>SG Accounts</h1>
+  <p class="sub" id="sub">Finding the right download for this computer…</p>
+
+  <section class="card" id="pick">
+    <div class="row" id="buttons"></div>
+    <div class="meta" id="meta"></div>
+    <div class="note" id="intel" hidden>
+      This looks like an older Intel Mac. SG Accounts is made for Macs with an Apple chip
+      (M1, M2, M3, M4 and later). Check under the Apple menu → About This Mac → Chip.
+    </div>
+  </section>
+
+  <section class="card" id="mac-help" hidden>
+    <h2>Installing on a Mac</h2>
+    <ol>
+      <li>Open the downloaded <strong>.dmg</strong> and drag <strong>SG Accounts</strong> into <strong>Applications</strong>.</li>
+      <li>Open SG Accounts from Applications. The first time, the Mac says it can’t check the app: click <strong>Done</strong>.</li>
+      <li>Open <strong>System Settings → Privacy &amp; Security</strong>, scroll down, click <strong>Open Anyway</strong> next to SG Accounts and confirm with your password.</li>
+    </ol>
+    <p class="meta">That’s once only. After that it opens normally and updates itself.
+      If the Mac ever says the app is “damaged”, open Terminal and paste
+      <code>xattr -dr com.apple.quarantine "/Applications/SG Accounts.app"</code>, then open it again.</p>
+  </section>
+
+  <section class="card" id="win-help" hidden>
+    <h2>Installing on Windows</h2>
+    <ol>
+      <li>Run the downloaded <strong>SG-Accounts-Setup</strong> file.</li>
+      <li>If Windows says “Windows protected your PC”: click <strong>More info</strong>, then <strong>Run anyway</strong>.</li>
+    </ol>
+    <p class="meta">It updates itself from then on.</p>
+  </section>
+
+  <section class="card">
+    <h2>Moving your books to this computer</h2>
+    <ol>
+      <li>On the old computer: <strong>Settings → Backup to another drive…</strong> and pick a pen drive.</li>
+      <li>On this computer: <strong>Settings → Restore from backup folder…</strong> and pick <strong>SG-Accounts-Backup</strong> on that drive.</li>
+    </ol>
+    <p class="meta">The books work on Windows and Mac alike. Each computer keeps its own copy, so work on one at a time.</p>
+  </section>
+</main>
+<script>
+(function () {
+  var REPO = 'sag-83/sg-accounts-releases'
+  var ALL = 'https://github.com/' + REPO + '/releases/latest'
+  var ua = navigator.userAgent || ''
+  var plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || ''
+  // An iPad also says "Mac"; it has a touch screen.
+  var isMac = /Mac/i.test(plat) && !/iPhone|iPad/i.test(ua) && !(navigator.maxTouchPoints > 1)
+  var isWin = /Win/i.test(plat)
+
+  // Every Mac browser says "Intel" in its user agent; the graphics chip tells the truth.
+  function appleChip() {
+    try {
+      var gl = document.createElement('canvas').getContext('webgl')
+      var ext = gl && gl.getExtension('WEBGL_debug_renderer_info')
+      var r = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : ''
+      if (/Intel|AMD|Radeon/i.test(r)) return false
+      if (/Apple/i.test(r)) return true
+    } catch (e) {}
+    return null
+  }
+
+  function el(id) { return document.getElementById(id) }
+  function button(href, text, ghost) {
+    var a = document.createElement('a')
+    a.className = 'btn' + (ghost ? ' ghost' : '')
+    a.href = href
+    a.textContent = text
+    el('buttons').appendChild(a)
+  }
+  function mb(n) { return Math.round(n / 1048576) + ' MB' }
+
+  fetch('https://api.github.com/repos/' + REPO + '/releases/latest')
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json() })
+    .then(function (rel) {
+      var v = String(rel.tag_name || '').replace(/^v/, '')
+      var assets = rel.assets || []
+      var dmg = assets.filter(function (a) { return /-mac\.dmg$/i.test(a.name) })[0]
+      var exe = assets.filter(function (a) { return /\.exe$/i.test(a.name) })[0]
+      var date = rel.published_at ? new Date(rel.published_at).toLocaleDateString() : ''
+      if (isMac) {
+        el('sub').textContent = 'Version ' + v + ' for this Mac.'
+        if (appleChip() === false) el('intel').hidden = false
+        if (dmg) {
+          button(dmg.browser_download_url, 'Download for Mac (Apple chip)')
+          el('meta').textContent = mb(dmg.size) + (date ? ' · released ' + date : '')
+        } else {
+          el('meta').textContent = 'The Mac version of ' + v + ' is still being built. Try again in a few minutes.'
+        }
+        if (exe) button(exe.browser_download_url, 'Windows version', true)
+        el('mac-help').hidden = false
+      } else if (isWin) {
+        el('sub').textContent = 'Version ' + v + ' for this Windows PC.'
+        if (exe) {
+          button(exe.browser_download_url, 'Download for Windows')
+          el('meta').textContent = mb(exe.size) + (date ? ' · released ' + date : '')
+        }
+        if (dmg) button(dmg.browser_download_url, 'Mac version', true)
+        el('win-help').hidden = false
+      } else {
+        el('sub').textContent = 'Version ' + v + '. SG Accounts runs on Windows and on Apple-chip Macs.'
+        if (exe) button(exe.browser_download_url, 'Windows')
+        if (dmg) button(dmg.browser_download_url, 'Mac (Apple chip)')
+        el('mac-help').hidden = false
+        el('win-help').hidden = false
+      }
+    })
+    .catch(function () {
+      el('sub').textContent = 'Pick your download from the latest release.'
+      button(ALL, 'Open the downloads')
+      el('mac-help').hidden = !isMac
+      el('win-help').hidden = !isWin
+    })
+})()
+</script>
+</body>
+</html>
